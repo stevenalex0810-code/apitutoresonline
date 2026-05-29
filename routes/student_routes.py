@@ -36,7 +36,8 @@ def actualizar_perfil():
         perfil = PerfilEstudiante.query.filter_by(usuario_id=usuario_id).first()
         
         if not perfil:
-            return jsonify({"error": "Perfil de estudiante no encontrado"}), 404
+            perfil = PerfilEstudiante(usuario_id=usuario_id)
+            db.session.add(perfil)
             
         if "nivel_educativo" in data:
             perfil.nivel_educativo = data["nivel_educativo"]
