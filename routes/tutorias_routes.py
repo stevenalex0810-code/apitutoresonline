@@ -108,10 +108,13 @@ def crear_tutoria():
 @jwt_required()
 def obtener_tutorias():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         from models.user import Usuario
         usuario = Usuario.query.get(usuario_id)
         
+        if not usuario:
+            return jsonify({"error": "Usuario no encontrado"}), 404
+            
         tutorias = []
         if usuario.rol == "estudiante":
             from models.student_profile import PerfilEstudiante
@@ -126,12 +129,20 @@ def obtener_tutorias():
                 
         resultado = []
         from models.tutor_profile import PerfilTutor
+        from models.student_profile import PerfilEstudiante
+        
         for tutoria in tutorias:
+            # Buscar tutor
             tutor = PerfilTutor.query.get(tutoria.tutor_id)
             nombre_tutor = tutor.usuario.nombre if tutor and tutor.usuario else "Desconocido"
             
+            # Buscar estudiante
+            estudiante = PerfilEstudiante.query.get(tutoria.estudiante_id)
+            nombre_estudiante = estudiante.usuario.nombre if estudiante and estudiante.usuario else "Estudiante Desconocido"
+            
             tutoria_dict = tutoria.to_dict()
             tutoria_dict["tutor_nombre"] = nombre_tutor
+            tutoria_dict["estudiante_nombre"] = nombre_estudiante
             tutoria_dict["fecha_hora_programada"] = str(tutoria.fecha_hora_programada)
             resultado.append(tutoria_dict)
             
@@ -219,55 +230,30 @@ def cancelar_tutoria(id):
 def obtener_solicitudes():
 
     try:
+        usuario_id = int(get_jwt_identity())
+        usuario = Usuario.query.get(usuario_id)
 
-        usuario_id = get_jwt_identity()
-
-        usuario = Usuario.query.get(
-            usuario_id
-        )
-
-        perfil_tutor = \
-            PerfilTutor.query.filter_by(
-                usuario_id=usuario.id
-            ).first()
-
+        perfil_tutor = PerfilTutor.query.filter_by(usuario_id=usuario.id).first()
         if not perfil_tutor:
+            return jsonify({"error": "Perfil tutor no encontrado"}), 404
 
-            return jsonify({
-                "error":
-                    "Perfil tutor no encontrado"
-            }), 404
-
-        tutorias = Tutoria.query.filter_by(
-            tutor_id=perfil_tutor.id,
-            estado="solicitada"
-        ).all()
+        tutorias = Tutoria.query.filter_by(tutor_id=perfil_tutor.id).all()
 
         resultado = []
-
+        from models.student_profile import PerfilEstudiante
+        
         for tutoria in tutorias:
+            estudiante = PerfilEstudiante.query.get(tutoria.estudiante_id)
+            nombre_estudiante = estudiante.usuario.nombre if estudiante and estudiante.usuario else "Estudiante Desconocido"
 
             resultado.append({
-
-                "id":
-                    tutoria.id,
-
-                "materia":
-                    tutoria.materia,
-
-                "tema_especifico":
-                    tutoria.tema_especifico,
-
-                "fecha_hora_programada":
-                    str(
-                        tutoria.fecha_hora_programada
-                    ),
-
-                "modalidad":
-                    tutoria.modalidad,
-
-                "estado":
-                    tutoria.estado,
+                "id": tutoria.id,
+                "materia": tutoria.materia,
+                "tema_especifico": tutoria.tema_especifico,
+                "fecha_hora_programada": str(tutoria.fecha_hora_programada),
+                "modalidad": tutoria.modalidad,
+                "estado": tutoria.estado,
+                "estudiante_nombre": nombre_estudiante
             })
 
         return jsonify(resultado), 200
