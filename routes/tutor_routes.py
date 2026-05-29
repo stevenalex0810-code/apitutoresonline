@@ -95,72 +95,23 @@ def buscar_tutores():
 @tutor_bp.route("/mi-perfil", methods=["GET"])
 @jwt_required()
 def obtener_mi_perfil():
+    """Devuelve el perfil completo del tutor autenticado."""
     try:
         usuario_id = int(get_jwt_identity())
-        usuario = Usuario.query.get(usuario_id)
-        if not usuario:
-            return jsonify({"error": "Usuario no encontrado"}), 404
+        perfil = PerfilTutor.query.filter_by(usuario_id=usuario_id).first()
 
-        perfil = PerfilTutor.query.filter_by(usuario_id=usuario.id).first()
         if not perfil:
-            return jsonify({"error": "Perfil tutor no encontrado"}), 404
+            return jsonify({"error": "Perfil de tutor no encontrado"}), 404
 
-        materias = TutorMateria.query.filter_by(tutor_id=perfil.id).all()
-        tutor_data = perfil.to_dict()
-        tutor_data["materias"] = [m.materia for m in materias]
-        return jsonify(tutor_data), 200
+        usuario = Usuario.query.get(usuario_id)
+        resultado = perfil.to_dict()
+        resultado["nombre"] = usuario.nombre if usuario else ""
+        resultado["correo"] = usuario.correo if usuario else ""
+        return jsonify(resultado), 200
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-
-@tutor_bp.route("/estado-perfil", methods=["GET"])
-@jwt_required()
-def estado_perfil_tutor():
-    """
-    Devuelve qué campos del perfil faltan completar.
-    Útil para mostrar un banner de "completa tu perfil" en la app.
-    """
-    try:
-        usuario_id = int(get_jwt_identity())
-        usuario = Usuario.query.get(usuario_id)
-        if not usuario:
-            return jsonify({"error": "Usuario no encontrado"}), 404
-
-        perfil = PerfilTutor.query.filter_by(usuario_id=usuario.id).first()
-        if not perfil:
-            return jsonify({"error": "Perfil tutor no encontrado"}), 404
-
-        materias = TutorMateria.query.filter_by(tutor_id=perfil.id).all()
-        disponibilidad = DisponibilidadTutor.query.filter_by(tutor_id=perfil.id).all()
-
-        faltantes = []
-        if not perfil.formacion_academica or perfil.formacion_academica.strip() == "":
-            faltantes.append("formacion_academica")
-        if not perfil.experiencia or perfil.experiencia.strip() == "":
-            faltantes.append("experiencia")
-        if not perfil.nivel_educativo_imparte or perfil.nivel_educativo_imparte.strip() == "":
-            faltantes.append("nivel_educativo_imparte")
-        if not perfil.precio_por_sesion or float(perfil.precio_por_sesion) == 0:
-            faltantes.append("precio_por_sesion")
-        if len(materias) == 0:
-            faltantes.append("materias")
-        if len(disponibilidad) == 0:
-            faltantes.append("disponibilidad")
-
-        perfil_completo = len(faltantes) == 0
-
-        return jsonify({
-            "perfil_completo": perfil_completo,
-            "faltantes": faltantes,
-            "tiene_materias": len(materias) > 0,
-            "tiene_disponibilidad": len(disponibilidad) > 0,
-            "materias_count": len(materias),
-            "disponibilidad_count": len(disponibilidad),
-        }), 200
-
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
 
 @tutor_bp.route("/perfil", methods=["POST"])
 @jwt_required()
@@ -168,7 +119,7 @@ def crear_o_actualizar_perfil_tutor():
 
     try:
 
-        usuario_id = int(get_jwt_identity())
+        usuario_id = get_jwt_identity()
 
         data = request.get_json()
 
@@ -275,7 +226,7 @@ def agregar_materias():
 
     try:
 
-        usuario_id = int(get_jwt_identity())
+        usuario_id = get_jwt_identity()
 
         data = request.get_json()
 
@@ -332,7 +283,7 @@ def guardar_disponibilidad():
 
     try:
 
-        usuario_id = int(get_jwt_identity())
+        usuario_id = get_jwt_identity()
 
         data = request.get_json()
 

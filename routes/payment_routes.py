@@ -18,7 +18,7 @@ payment_bp = Blueprint("pagos", __name__)
 @jwt_required()
 def procesar_pago():
     try:
-        usuario_id = int(get_jwt_identity())
+        usuario_id = get_jwt_identity()
         data = request.get_json()
         
         tutoria_id = data.get("tutoria_id")
@@ -53,20 +53,20 @@ def procesar_pago():
         )
         
         tutoria.estado = "pagada"
+        
         db.session.add(nuevo_pago)
-        db.session.commit()  # commit del pago primero
-
-        # Notificar al tutor (bloque separado para no revertir el pago si falla)
-        try:
-            notificacion_tutor = Notificacion(
-                usuario_id=perfil_tutor.usuario_id,
-                titulo="Pago recibido",
-                mensaje=f"{tutoria.materia}: has recibido un pago de ${monto} COP.",
-            )
-            db.session.add(notificacion_tutor)
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
+        
+        # Notificar al tutor
+        from datetime import datetime
+        notificacion_tutor = Notificacion(
+            usuario_id=perfil_tutor.usuario_id,
+            titulo="Pago recibido",
+            mensaje=f"Has recibido un pago de ${monto} por la tutoría de {tutoria.materia}.",
+            fecha_creacion=datetime.utcnow()
+        )
+        db.session.add(notificacion_tutor)
+        
+        db.session.commit()
         
         return jsonify({"message": "Pago procesado exitosamente", "pago": nuevo_pago.to_dict()}), 201
         
@@ -78,7 +78,7 @@ def procesar_pago():
 @jwt_required()
 def mis_pagos():
     try:
-        usuario_id = int(get_jwt_identity())
+        usuario_id = get_jwt_identity()
         usuario = Usuario.query.get(usuario_id)
         
         if usuario.rol == "estudiante":
@@ -111,7 +111,7 @@ def descargar_factura(id):
         if not pago:
             return jsonify({"error": "Pago no encontrado"}), 404
 
-        usuario_id = int(get_jwt_identity())
+        usuario_id = get_jwt_identity()
 
         # verificar permisos: el usuario debe ser el estudiante o el tutor relacionado
         perfil_estudiante = PerfilEstudiante.query.get(pago.estudiante_id)
@@ -154,4 +154,3 @@ def descargar_factura(id):
     except Exception as e:
         current_app.logger.exception(e)
         return jsonify({"error": "Error al generar la factura"}), 500
-

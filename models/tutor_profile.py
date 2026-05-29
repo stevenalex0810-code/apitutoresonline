@@ -65,7 +65,7 @@ class PerfilTutor(db.Model):
             "nivel_educativo_imparte": self.nivel_educativo_imparte,
             "modalidad": self.modalidad,
             "precio_por_sesion": float(self.precio_por_sesion),
-            "calificacion_promedio": float(self.calificacion_promedio) if self.calificacion_promedio is not None else 0.0,
+            "calificacion_promedio": float(self.calificacion_promedio),
             "disponible_ahora": self.disponible_ahora,
             "foto_perfil": self.usuario.foto_perfil
         }
