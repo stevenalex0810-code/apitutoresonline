@@ -232,7 +232,10 @@ def obtener_solicitudes():
     try:
         usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
+        if not usuario:
+            return jsonify({"error": "Usuario no encontrado"}), 404
 
+        from models.tutor_profile import PerfilTutor
         perfil_tutor = PerfilTutor.query.filter_by(usuario_id=usuario.id).first()
         if not perfil_tutor:
             return jsonify({"error": "Perfil tutor no encontrado"}), 404
