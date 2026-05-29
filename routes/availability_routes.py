@@ -22,7 +22,7 @@ def agregar_disponibilidad():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         usuario = Usuario.query.get(usuario_id)
 

@@ -73,8 +73,8 @@ def register():
             perfil_estudiante = PerfilEstudiante(
                 usuario_id=nuevo_usuario.id
             )
-
             db.session.add(perfil_estudiante)
+            db.session.commit()  # <-- faltaba este commit
         elif rol == "tutor":
             perfil_tutor = PerfilTutor(
                 usuario_id=nuevo_usuario.id,
@@ -139,7 +139,7 @@ def login():
             }), 401
 
         access_token = create_access_token(
-            identity=str(usuario.id)
+            identity=usuario.id  # int, no str
         )
 
         return jsonify({
@@ -166,7 +166,7 @@ def obtener_usuario():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         usuario = Usuario.query.get(
             usuario_id

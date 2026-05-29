@@ -40,7 +40,7 @@ def crear_tutoria():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         data = request.get_json()
 
@@ -92,7 +92,7 @@ def crear_tutoria():
 @jwt_required()
 def obtener_tutorias():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         tutorias = []
@@ -188,7 +188,7 @@ def obtener_solicitudes():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         perfil_tutor = PerfilTutor.query.filter_by(
@@ -273,7 +273,7 @@ def actualizar_estado_v2(id):
 @jwt_required()
 def tutorias_activas_tutor():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         perfil_tutor = PerfilTutor.query.filter_by(usuario_id=usuario.id).first()
@@ -319,7 +319,7 @@ def tutorias_activas_tutor():
 @jwt_required()
 def cancelar_confirmada(id):
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         perfil_tutor = PerfilTutor.query.filter_by(usuario_id=usuario.id).first()

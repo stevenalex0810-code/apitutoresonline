@@ -10,7 +10,7 @@ notification_bp = Blueprint("notificaciones", __name__)
 @jwt_required()
 def obtener_notificaciones():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         
         notificaciones = Notificacion.query.filter_by(
             usuario_id=usuario_id
@@ -26,7 +26,7 @@ def obtener_notificaciones():
 @jwt_required()
 def marcar_como_leida(id):
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         notificacion = Notificacion.query.get(id)
         
         if not notificacion:
@@ -41,3 +41,4 @@ def marcar_como_leida(id):
         return jsonify({"message": "Notificación marcada como leída"}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+

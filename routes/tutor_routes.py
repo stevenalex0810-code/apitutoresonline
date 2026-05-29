@@ -96,7 +96,7 @@ def buscar_tutores():
 @jwt_required()
 def obtener_mi_perfil():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
         if not usuario:
             return jsonify({"error": "Usuario no encontrado"}), 404
@@ -122,7 +122,7 @@ def estado_perfil_tutor():
     Útil para mostrar un banner de "completa tu perfil" en la app.
     """
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
         if not usuario:
             return jsonify({"error": "Usuario no encontrado"}), 404
@@ -168,7 +168,7 @@ def crear_o_actualizar_perfil_tutor():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         data = request.get_json()
 
@@ -275,7 +275,7 @@ def agregar_materias():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         data = request.get_json()
 
@@ -332,7 +332,7 @@ def guardar_disponibilidad():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         data = request.get_json()
 

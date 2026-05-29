@@ -29,7 +29,7 @@ def crear_calificacion():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         usuario = Usuario.query.get(usuario_id)
 
@@ -196,7 +196,7 @@ def mis_calificaciones():
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         if not usuario or usuario.rol != "tutor":
@@ -270,7 +270,7 @@ def verificar_calificacion(tutoria_id):
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         perfil_estudiante = PerfilEstudiante.query.filter_by(
@@ -307,7 +307,7 @@ def eliminar_calificacion(calificacion_id):
 
     try:
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
 
         perfil_estudiante = PerfilEstudiante.query.filter_by(

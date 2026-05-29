@@ -18,7 +18,7 @@ payment_bp = Blueprint("pagos", __name__)
 @jwt_required()
 def procesar_pago():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         data = request.get_json()
         
         tutoria_id = data.get("tutoria_id")
@@ -78,7 +78,7 @@ def procesar_pago():
 @jwt_required()
 def mis_pagos():
     try:
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
         usuario = Usuario.query.get(usuario_id)
         
         if usuario.rol == "estudiante":
@@ -111,7 +111,7 @@ def descargar_factura(id):
         if not pago:
             return jsonify({"error": "Pago no encontrado"}), 404
 
-        usuario_id = get_jwt_identity()
+        usuario_id = int(get_jwt_identity())
 
         # verificar permisos: el usuario debe ser el estudiante o el tutor relacionado
         perfil_estudiante = PerfilEstudiante.query.get(pago.estudiante_id)
@@ -154,3 +154,4 @@ def descargar_factura(id):
     except Exception as e:
         current_app.logger.exception(e)
         return jsonify({"error": "Error al generar la factura"}), 500
+
